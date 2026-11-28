@@ -7,37 +7,39 @@
   <title>OfflineDoc Studio</title>
   <style>
     :root {
-      --bg: #08080e;
-      --bg-glow: radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.16), transparent 45%);
-      --sidebar: #0b0b12;
-      --surface: rgba(255, 255, 255, 0.035);
-      --surface-2: rgba(255, 255, 255, 0.055);
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f4f4f5;
-      --muted: #9ca3af;
-      --violet: #a855f7;
-      --violet-2: #7c3aed;
-      --violet-soft: rgba(168, 85, 247, 0.16);
-      --violet-border: rgba(168, 85, 247, 0.42);
+      --bg: #0c0b09;
+      --bg-glow: radial-gradient(circle at 82% 8%, rgba(212, 175, 106, 0.16), transparent 46%);
+      --sidebar: #11100d;
+      --surface: rgba(250, 246, 242, 0.038);
+      --surface-2: rgba(250, 246, 242, 0.065);
+      --border: rgba(229, 201, 155, 0.14);
+      --text: #faf6f2;
+      --muted: #b2aca2;
+      --gold: #e5c99b;
+      --gold-2: #c59b52;
+      --gold-grad: linear-gradient(135deg, #f3dfb9, #c59b52);
+      --gold-soft: rgba(212, 175, 106, 0.15);
+      --gold-border: rgba(229, 201, 155, 0.42);
       --green: #10b981;
       --green-soft: rgba(16, 185, 129, 0.12);
       --green-border: rgba(16, 185, 129, 0.32);
-      --input-bg: #12121c;
+      --input-bg: #161410;
     }
 
     html[data-theme="light"] {
-      --bg: #f8fafc;
-      --bg-glow: radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.10), transparent 45%);
-      --sidebar: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: rgba(15, 23, 42, 0.10);
-      --text: #0f172a;
-      --muted: #64748b;
-      --violet: #7c3aed;
-      --violet-2: #6d28d9;
-      --violet-soft: rgba(124, 58, 237, 0.10);
-      --violet-border: rgba(124, 58, 237, 0.32);
+      --bg: #faf6f2;
+      --bg-glow: radial-gradient(circle at 82% 8%, rgba(197, 155, 82, 0.14), transparent 46%);
+      --sidebar: #f2ece4;
+      --surface: #fffdf9;
+      --surface-2: #f7f1e8;
+      --border: rgba(45, 49, 54, 0.12);
+      --text: #1f1d1a;
+      --muted: #6e685f;
+      --gold: #a67c37;
+      --gold-2: #8c6525;
+      --gold-grad: linear-gradient(135deg, #d8b574, #a67c37);
+      --gold-soft: rgba(197, 155, 82, 0.14);
+      --gold-border: rgba(166, 124, 55, 0.38);
       --input-bg: #ffffff;
     }
 
@@ -59,9 +61,9 @@
     .brand-row { display: flex; align-items: center; gap: 11px; padding: 0 4px; }
     .brand-icon {
       width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
-      background: linear-gradient(135deg, #c084fc, #7c3aed);
-      display: grid; place-items: center; color: #fff; font-size: 16px;
-      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45);
+      background: var(--gold-grad);
+      display: grid; place-items: center; color: #1c160c; font-size: 16px; font-weight: 700;
+      box-shadow: 0 4px 16px rgba(197, 155, 82, 0.35);
     }
     .brand-text h1 { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; }
     .brand-text p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
@@ -86,14 +88,14 @@
     }
     .nav-btn:hover { background: var(--surface); color: var(--text); }
     .nav-btn.active {
-      background: var(--violet-soft); color: var(--text); border-color: var(--violet-border);
+      background: var(--gold-soft); color: var(--text); border-color: var(--gold-border);
     }
     .nav-ico {
       width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
       background: var(--surface-2); font-size: 13px; flex-shrink: 0;
     }
     .nav-btn.active .nav-ico {
-      background: linear-gradient(135deg, #c084fc, #7c3aed); color: #fff;
+      background: var(--gold-grad); color: #1c160c;
     }
 
     .privacy-card {
@@ -112,7 +114,7 @@
       margin-bottom: 10px; -webkit-app-region: drag;
     }
     .eyebrow {
-      font-size: 12px; font-weight: 600; color: #c084fc; display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--gold); display: inline-flex; align-items: center; gap: 6px;
     }
     .topbar-right { display: inline-flex; align-items: center; gap: 8px; -webkit-app-region: no-drag; }
     .theme-select {
@@ -134,19 +136,19 @@
       padding: 44px 24px; text-align: center; cursor: pointer; transition: 0.16s ease;
     }
     .dropzone:hover, .dropzone.drag {
-      border-color: var(--violet); background: var(--violet-soft);
+      border-color: var(--gold); background: var(--gold-soft);
     }
     .upload-badge {
       width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 12px;
-      background: var(--violet-soft); border: 1px solid var(--violet-border);
-      display: grid; place-items: center; color: #c084fc; font-size: 20px;
+      background: var(--gold-soft); border: 1px solid var(--gold-border);
+      display: grid; place-items: center; color: var(--gold); font-size: 20px;
     }
     .dropzone .title { font-size: 15px; font-weight: 600; }
-    .dropzone .title span { color: #a78bfa; text-decoration: underline; text-underline-offset: 3px; }
+    .dropzone .title span { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
     .dropzone .sub { color: var(--muted); font-size: 12px; margin-top: 6px; letter-spacing: 0.02em; }
     .file-pill {
       display: inline-block; margin-top: 14px; padding: 5px 12px; border-radius: 999px;
-      background: var(--violet-soft); border: 1px solid var(--violet-border);
+      background: var(--gold-soft); border: 1px solid var(--gold-border);
       color: var(--text); font-size: 12px; font-weight: 500;
     }
 
@@ -161,11 +163,12 @@
       border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none; width: 100%;
     }
     .primary-btn {
-      background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; border: none;
-      border-radius: 10px; padding: 10px 20px; font-size: 13px; font-weight: 600;
-      cursor: pointer; white-space: nowrap; box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+      background: var(--gold-grad); color: #1c160c; border: none;
+      border-radius: 10px; padding: 10px 20px; font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; box-shadow: 0 4px 16px rgba(197, 155, 82, 0.32);
     }
-    .primary-btn:hover { filter: brightness(1.08); }
+    html[data-theme="light"] .primary-btn { color: #fff; }
+    .primary-btn:hover { filter: brightness(1.06); }
     .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 
     .result {
@@ -180,7 +183,7 @@
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 12px; flex-shrink: 0;
     }
-    .reveal-btn:hover { border-color: var(--violet-border); }
+    .reveal-btn:hover { border-color: var(--gold-border); }
     .preview-img {
       margin-top: 12px; max-height: 220px; border-radius: 10px; border: 1px solid var(--border);
       background: repeating-conic-gradient(#1f2937 0% 25%, #374151 0% 50%) 50% / 16px 16px;
