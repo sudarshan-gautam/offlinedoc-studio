@@ -82,43 +82,45 @@ static int cmdPdf2Img(NSArray<NSString *> *args) {
     NSMutableArray *pagesJson = [NSMutableArray array];
 
     for (NSUInteger i = 0; i < doc.pageCount; i++) {
-        PDFPage *page = [doc pageAtIndex:i];
-        size_t w = 0, h = 0;
-        NSData *data = renderPageData(page, baseDpi, fmt, baseQuality, &w, &h);
+        @autoreleasepool {
+            PDFPage *page = [doc pageAtIndex:i];
+            size_t w = 0, h = 0;
+            NSData *data = renderPageData(page, baseDpi, fmt, baseQuality, &w, &h);
 
-        if (maxBytes > 0 && (NSInteger)data.length > maxBytes) {
-            double dpiCandidates[] = {baseDpi, 135, 115, 100, 85, 72, 56};
-            double qCandidates[] = {baseQuality, 0.72, 0.58, 0.45, 0.35, 0.25};
-            BOOL found = NO;
-            for (int d = 0; d < 7 && !found; d++) {
-                double tryDpi = MIN(baseDpi, dpiCandidates[d]);
-                if ([fmt isEqualToString:@"png"]) {
-                    NSData *cand = renderPageData(page, tryDpi, @"png", 1.0, &w, &h);
-                    data = cand;
-                    if ((NSInteger)cand.length <= maxBytes) found = YES;
-                } else {
-                    for (int q = 0; q < 6 && !found; q++) {
-                        double tryQ = MIN(baseQuality, qCandidates[q]);
-                        NSData *cand = renderPageData(page, tryDpi, fmt, tryQ, &w, &h);
+            if (maxBytes > 0 && (NSInteger)data.length > maxBytes) {
+                double dpiCandidates[] = {baseDpi, 135, 115, 100, 85, 72, 56};
+                double qCandidates[] = {baseQuality, 0.72, 0.58, 0.45, 0.35, 0.25};
+                BOOL found = NO;
+                for (int d = 0; d < 7 && !found; d++) {
+                    double tryDpi = MIN(baseDpi, dpiCandidates[d]);
+                    if ([fmt isEqualToString:@"png"]) {
+                        NSData *cand = renderPageData(page, tryDpi, @"png", 1.0, &w, &h);
                         data = cand;
                         if ((NSInteger)cand.length <= maxBytes) found = YES;
+                    } else {
+                        for (int q = 0; q < 6 && !found; q++) {
+                            double tryQ = MIN(baseQuality, qCandidates[q]);
+                            NSData *cand = renderPageData(page, tryDpi, fmt, tryQ, &w, &h);
+                            data = cand;
+                            if ((NSInteger)cand.length <= maxBytes) found = YES;
+                        }
                     }
                 }
             }
-        }
 
-        NSString *ext = ([fmt isEqualToString:@"png"]) ? @"png" : @"jpg";
-        NSString *outFile = doc.pageCount == 1
-            ? [outDir stringByAppendingPathComponent:[NSString stringWithFormat:@"%@.%@", stem, ext]]
-            : [outDir stringByAppendingPathComponent:[NSString stringWithFormat:@"%@_page_%lu.%@", stem, (unsigned long)(i + 1), ext]];
-        [data writeToFile:outFile atomically:YES];
-        [pagesJson addObject:@{
-            @"page": @(i + 1),
-            @"path": outFile,
-            @"bytes": @(data.length),
-            @"width": @(w),
-            @"height": @(h)
-        }];
+            NSString *ext = ([fmt isEqualToString:@"png"]) ? @"png" : @"jpg";
+            NSString *outFile = doc.pageCount == 1
+                ? [outDir stringByAppendingPathComponent:[NSString stringWithFormat:@"%@.%@", stem, ext]]
+                : [outDir stringByAppendingPathComponent:[NSString stringWithFormat:@"%@_page_%lu.%@", stem, (unsigned long)(i + 1), ext]];
+            [data writeToFile:outFile atomically:YES];
+            [pagesJson addObject:@{
+                @"page": @(i + 1),
+                @"path": outFile,
+                @"bytes": @(data.length),
+                @"width": @(w),
+                @"height": @(h)
+            }];
+        }
     }
 
     NSData *jsonData = [NSJSONSerialization dataWithJSONObject:@{@"pages": pagesJson} options:0 error:nil];
