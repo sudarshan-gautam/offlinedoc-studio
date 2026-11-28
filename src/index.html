@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' file: data:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OfflineDoc Studio</title>
+  <style>
+    :root {
+      --bg: #08080e;
+      --bg-glow: radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.16), transparent 45%);
+      --sidebar: #0b0b12;
+      --surface: rgba(255, 255, 255, 0.035);
+      --surface-2: rgba(255, 255, 255, 0.055);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f4f4f5;
+      --muted: #9ca3af;
+      --violet: #a855f7;
+      --violet-2: #7c3aed;
+      --violet-soft: rgba(168, 85, 247, 0.16);
+      --violet-border: rgba(168, 85, 247, 0.42);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.12);
+      --green-border: rgba(16, 185, 129, 0.32);
+      --input-bg: #12121c;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-glow: radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.10), transparent 45%);
+      --sidebar: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: rgba(15, 23, 42, 0.10);
+      --text: #0f172a;
+      --muted: #64748b;
+      --violet: #7c3aed;
+      --violet-2: #6d28d9;
+      --violet-soft: rgba(124, 58, 237, 0.10);
+      --violet-border: rgba(124, 58, 237, 0.32);
+      --input-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+
+    .layout { display: flex; height: 100vh; background-image: var(--bg-glow); }
+
+    .sidebar {
+      width: 248px; background: var(--sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 40px 14px 16px;
+      -webkit-app-region: drag;
+    }
+    .brand-row { display: flex; align-items: center; gap: 11px; padding: 0 4px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, #c084fc, #7c3aed);
+      display: grid; place-items: center; color: #fff; font-size: 16px;
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45);
+    }
+    .brand-text h1 { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand-text p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+
+    .offline-pill {
+      display: inline-flex; align-items: center; gap: 6px; margin: 14px 4px 18px;
+      background: var(--green-soft); color: #34d399; border: 1px solid var(--green-border);
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; width: fit-content;
+    }
+    html[data-theme="light"] .offline-pill { color: #059669; }
+
+    .section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted);
+      padding: 0 10px 8px; text-transform: uppercase;
+    }
+    .nav { display: flex; flex-direction: column; gap: 4px; -webkit-app-region: no-drag; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500;
+      transition: 0.14s ease;
+    }
+    .nav-btn:hover { background: var(--surface); color: var(--text); }
+    .nav-btn.active {
+      background: var(--violet-soft); color: var(--text); border-color: var(--violet-border);
+    }
+    .nav-ico {
+      width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+      background: var(--surface-2); font-size: 13px; flex-shrink: 0;
+    }
+    .nav-btn.active .nav-ico {
+      background: linear-gradient(135deg, #c084fc, #7c3aed); color: #fff;
+    }
+
+    .privacy-card {
+      margin-top: auto; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; font-size: 11.5px; line-height: 1.45;
+    }
+    .privacy-card strong { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12px; }
+    .privacy-card span { color: var(--muted); }
+
+    .content {
+      flex: 1; display: flex; flex-direction: column; padding: 24px 34px 24px;
+      overflow-y: auto;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; -webkit-app-region: drag;
+    }
+    .eyebrow {
+      font-size: 12px; font-weight: 600; color: #c084fc; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .topbar-right { display: inline-flex; align-items: center; gap: 8px; -webkit-app-region: no-drag; }
+    .theme-select {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 10px; font-size: 11.5px; outline: none; cursor: pointer;
+    }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--green-soft); color: #34d399; border: 1px solid var(--green-border);
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    }
+    html[data-theme="light"] .status-badge { color: #059669; }
+
+    .header h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+    .header p { margin: 6px 0 22px; color: var(--muted); font-size: 13.5px; }
+
+    .dropzone {
+      border: 1.5px dashed var(--border); border-radius: 16px; background: var(--surface);
+      padding: 44px 24px; text-align: center; cursor: pointer; transition: 0.16s ease;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--violet); background: var(--violet-soft);
+    }
+    .upload-badge {
+      width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 12px;
+      background: var(--violet-soft); border: 1px solid var(--violet-border);
+      display: grid; place-items: center; color: #c084fc; font-size: 20px;
+    }
+    .dropzone .title { font-size: 15px; font-weight: 600; }
+    .dropzone .title span { color: #a78bfa; text-decoration: underline; text-underline-offset: 3px; }
+    .dropzone .sub { color: var(--muted); font-size: 12px; margin-top: 6px; letter-spacing: 0.02em; }
+    .file-pill {
+      display: inline-block; margin-top: 14px; padding: 5px 12px; border-radius: 999px;
+      background: var(--violet-soft); border: 1px solid var(--violet-border);
+      color: var(--text); font-size: 12px; font-weight: 500;
+    }
+
+    .controls {
+      margin-top: 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 170px; }
+    .field label { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .field select, .field input[type="number"] {
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none; width: 100%;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; border: none;
+      border-radius: 10px; padding: 10px 20px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+    }
+    .primary-btn:hover { filter: brightness(1.08); }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .result {
+      margin-top: 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; display: none;
+    }
+    .result.show { display: block; }
+    .result.ok { border-color: var(--green-border); }
+    .result.err { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .result-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+    .reveal-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 12px; flex-shrink: 0;
+    }
+    .reveal-btn:hover { border-color: var(--violet-border); }
+    .preview-img {
+      margin-top: 12px; max-height: 220px; border-radius: 10px; border: 1px solid var(--border);
+      background: repeating-conic-gradient(#1f2937 0% 25%, #374151 0% 50%) 50% / 16px 16px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-icon">✦</div>
+        <div class="brand-text">
+          <h1>OfflineDoc Studio</h1>
+          <p>by Sudarshan Gautam</p>
+        </div>
+      </div>
+
+      <span class="offline-pill">● 100% Offline &amp; Private</span>
+
+      <div class="section-label">Tools</div>
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="compress">
+          <span class="nav-ico">🗜️</span>
+          <span>PDF Compressor</span>
+        </button>
+        <button class="nav-btn" data-tab="rmbg">
+          <span class="nav-ico">✂️</span>
+          <span>Background Remover</span>
+        </button>
+        <button class="nav-btn" data-tab="pdf2img">
+          <span class="nav-ico">🖼️</span>
+          <span>PDF → Image</span>
+        </button>
+        <button class="nav-btn" data-tab="office">
+          <span class="nav-ico">📄</span>
+          <span>Word / Excel → PDF</span>
+        </button>
+      </nav>
+
+      <div class="privacy-card">
+        <strong>🔒 Your files never leave</strong>
+        <span>All processing happens on your MacBook. Zero uploads, zero tracking.</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <span id="eyebrowText" class="eyebrow">✦ Local PDF Engine</span>
+        <div class="topbar-right">
+          <select id="themeSelect" class="theme-select" title="Theme">
+            <option value="dark">Theme: Dark</option>
+            <option value="light">Theme: Light</option>
+            <option value="auto">Theme: Auto</option>
+          </select>
+          <span class="status-badge">🛡️ Offline</span>
+        </div>
+      </div>
+
+      <div class="header">
+        <h2 id="tabTitle">PDF Compressor</h2>
+        <p id="tabDesc">Shrink PDFs to an exact target size (e.g. under 100 KB) or balanced quality.</p>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <div class="upload-badge">☁↑</div>
+        <div class="title">Drop your file here or <span>browse</span></div>
+        <div id="dropHint" class="sub">PDF</div>
+        <div id="selectedFile" class="file-pill hidden"></div>
+      </div>
+
+      <!-- Tool 1: PDF Compressor -->
+      <div id="ctrl-compress" class="controls">
+        <div class="field">
+          <label>Compression preset</label>
+          <select id="compressPreset">
+            <option value="balanced" selected>Balanced (Sharp &amp; Small)</option>
+            <option value="extreme">Maximum Compression</option>
+            <option value="high">High Quality</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Target max size (KB, optional)</label>
+          <input id="compressTargetKb" type="number" min="20" placeholder="e.g. 100" />
+        </div>
+        <button id="runCompress" class="primary-btn" disabled>🗜️ Compress PDF</button>
+      </div>
+
+      <!-- Tool 2: Background Remover -->
+      <div id="ctrl-rmbg" class="controls hidden">
+        <div class="field">
+          <label>Removal mode</label>
+          <select id="rmbgMode">
+            <option value="auto" selected>Auto Detect (Logo / Photo)</option>
+            <option value="logo">Logo / Stamp / Signature (Solid BG)</option>
+            <option value="photo">Photo / Object (Apple Vision)</option>
+          </select>
+        </div>
+        <button id="runRmbg" class="primary-btn" disabled>✂️ Remove Background</button>
+      </div>
+
+      <!-- Tool 3: PDF -> Image -->
+      <div id="ctrl-pdf2img" class="controls hidden">
+        <div class="field">
+          <label>Output format</label>
+          <select id="imgFormat">
+            <option value="png" selected>PNG (Sharp Text)</option>
+            <option value="jpg">JPEG (Smaller Size)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Resolution (DPI)</label>
+          <select id="imgDpi">
+            <option value="100">100 DPI</option>
+            <option value="150" selected>150 DPI (Recommended)</option>
+            <option value="200">200 DPI (High)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Max size per page (KB, optional)</label>
+          <input id="imgTargetKb" type="number" min="20" placeholder="e.g. 100" />
+        </div>
+        <button id="runPdf2Img" class="primary-btn" disabled>🖼️ Convert to Images</button>
+      </div>
+
+      <!-- Tool 4: Office -> PDF -->
+      <div id="ctrl-office" class="controls hidden">
+        <div class="field">
+          <label>Supported input</label>
+          <div style="padding:8px 0;font-weight:500;">Word (.docx), Excel (.xlsx, .xls), CSV (.csv)</div>
+        </div>
+        <button id="runOffice" class="primary-btn" disabled>📄 Convert to PDF</button>
+      </div>
+
+      <div id="resultBox" class="result"></div>
+    </main>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>

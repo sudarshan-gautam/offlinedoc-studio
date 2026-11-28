@@ -1,0 +1,55 @@
+{
+  "name": "offlinedoc-studio",
+  "productName": "OfflineDoc Studio",
+  "version": "1.0.0",
+  "description": "100% Offline Mac Toolkit: PDF Compressor, Background Remover, PDF to Image, and Word/Excel to PDF.",
+  "author": {
+    "name": "Sudarshan Gautam",
+    "email": "sudorsun@gmail.com"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "scripts": {
+    "build:native": "mkdir -p bin && clang -x objective-c -fobjc-arc -O2 -framework Foundation -framework CoreGraphics -framework ImageIO -framework PDFKit -framework AppKit -framework Vision -framework CoreImage -o bin/offlinedoc-native native/offlinedoc-native.m",
+    "start": "electron .",
+    "dev": "npm run build:native && electron .",
+    "pack": "npm run build:native && electron-builder --mac dir",
+    "dist": "npm run build:native && electron-builder --mac dmg"
+  },
+  "build": {
+    "appId": "com.sudarshangautam.offlinedocstudio",
+    "productName": "OfflineDoc Studio",
+    "copyright": "Copyright © 2026 Sudarshan Gautam",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "bin/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.png",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    }
+  },
+  "dependencies": {
+    "mammoth": "^1.8.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
